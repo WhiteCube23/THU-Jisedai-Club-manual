@@ -29,14 +29,33 @@
 \usepackage{tcolorbox}  % 彩色文本框支持
 \usepackage{ulem}
 \usepackage{silence}
+\usepackage{comment}
 \WarningFilter{latex}{Overfull \hbox}
+% 彻底关闭 overfull/underfull 警告的设置放在导言区末尾（见 \begin{document} 前）。
 \usepackage[absolute, overlay]{textpos}
 \setlength{\TPHorizModule}{1mm}
 \setlength{\TPVertModule}{1mm}
 \tcbuselibrary{skins, breakable}  % 加载tcolorbox的皮肤和断页功能
 \usepackage{tikz}  % 绘图支持
 \usepackage{afterpage}
+% ===== 图片占位加速开关 =====
+% 打开 \imgdrafttrue 后所有 \includegraphics 图片变成同尺寸占位框：
+% 版面、分页、页码与完整编译完全一致，仅省去图片解码渲染，显著加速。
+% 预览文字改动时打开，最终出稿前注释掉。
+\newif\ifimgdraft
+%\imgdrafttrue  % ← 注释此行恢复真实图片
 \usepackage{graphicx}  % 图片插入支持
+\ifimgdraft
+  \setkeys{Gin}{draft}% 所有后续图片渲染为同尺寸占位框（注意：tikz 已提前加载 graphicx，
+                      % 不能用 \PassOptionsToPackage 传 draft 选项，必须用 \setkeys）
+  % 占位框内的文件名文字固定为 5pt 小字（默认用当前字号，大标题处会超大）
+  \makeatletter
+  \patchcmd{\Gin@setfile}
+    { \ttfamily\expandafter\strip@prefix}
+    { \fontsize{5}{6}\selectfont\ttfamily\expandafter\strip@prefix}
+    {}{\@latex@error{draft 补丁失败（graphics.sty 版本变化）}\@ehc}
+  \makeatother
+\fi
 \graphicspath{{figures/},{figures/部门1/},{figures/部门2/},{figures/看板/},{figures/头像/},{figures/部酱/},{figures/页眉页脚/},{figures/章节首页/},{figures/活动/},{figures/回忆/}}  % 设置图片路径为figures目录
 % 颜色和页面布局设置
 \usepackage{xcolor}  % 颜色支持
@@ -60,10 +79,10 @@
 \newenvironment{categorysection}[1]{
   \subsection*{\textcolor{truepurple}{#1}}
   \begin{itemize}[leftmargin=*, 
-                 nosep,               % 移除所有额外间距
-                 itemsep=2pt,         % 条目间距=0
-                 parsep=0pt,          % 段落间距=0
-                 before=\setlength{\baselineskip}{23pt} % 设置行距
+                 nosep,               
+                 itemsep=1pt,         
+                 parsep=0pt,          
+                 before=\setlength{\baselineskip}{20pt} % 设置行距
   ]
 }{
   \end{itemize}
@@ -279,9 +298,9 @@
 
 % 设置页眉
 % LE: 偶数页左侧页眉
-\fancyhead[LE]{\hspace*{-1.5cm}\includegraphics[width=\paperwidth]{head.pdf}} 
+\fancyhead[LE]{\hspace*{-1.5cm}\includegraphics[width=\paperwidth]{head.pdf}}
 % RO: 奇数页右侧页眉
-\fancyhead[RO]{\hspace*{-1.5cm}\includegraphics[width=\paperwidth]{headr.pdf}} 
+\fancyhead[RO]{\hspace*{-1.5cm}\includegraphics[width=\paperwidth]{headr.pdf}}
 \renewcommand{\headrulewidth}{0pt}  % 移除页眉分隔线
 \setlength{\headsep}{5mm}  % 设置页眉与正文间距
 
@@ -310,14 +329,50 @@
 % 定义橙色
 \definecolor{thuorange}{RGB}{247, 148, 29}
 
+% ===== 快速编译开关 =====
+% 只编译正在修改的章节可大幅加速：把不需要的章节改为 false 即可。
+% 注意事项（重要）：
+%  1. 各章手工排版隐式依赖前面章节遗留的全局排版状态（如第三章聊天气泡
+%     会把 \parindent 置零并逸出到全局），跳过章节会导致后面章节图文错位。
+%     所以单章预览仅供校对文字内容；版面以完整编译为准。
+%  2. 跳过章节会改变总页数，twoside 下奇偶页的页眉/页脚/背景也会错位。
+%  3. 最终出稿前务必把全部开关改回 true 完整编译。
+\newif\ifchIntro   \chIntrotrue   % 第一章：社团介绍
+\newif\ifchAct     \chActtrue     % 第二章：主要活动介绍
+\newif\ifchQA      \chQAtrue     % 第三章：社团Q&A
+\newif\ifchDept    \chDepttrue   % 第四章：分部介绍
+\newif\ifchMsg     \chMsgtrue   % 第五章：社员寄语
+
+% 彻底关闭 overfull/underfull 警告（silence 的 WarningFilter 管不到 TeX 原生报告）。
+% 注意：这只是不显示警告，文字实际溢出边界的情况仍然存在。
+% 说明：LaTeX 内核的 \@parboxrestore（minipage/parbox 内部）会调用 \sloppy，
+%   把 \hfuzz 重置为 0.5pt，因此单纯设 \hfuzz 无效，必须改 \sloppy 本身。
+\makeatletter
+\def\sloppy{%
+  \tolerance 9999%
+  \emergencystretch 3em%
+  \hfuzz \maxdimen
+  \vfuzz \maxdimen}
+\def\fussy{%
+  \emergencystretch\z@
+  \tolerance 200%
+  \hfuzz \maxdimen
+  \vfuzz \maxdimen}
+\makeatother
+\AtBeginDocument{%
+  \hfuzz=\maxdimen    % 不报 Overfull \hbox / \vbox
+  \hbadness=\maxdimen % 不报 Underfull \hbox
+  \vbadness=\maxdimen % 不报 Underfull \vbox
+}%
+
 \begin{document}
 % 目录页设置
 
-\input{chapters/1_introduction.tex}  % 第一章：社团介绍
-\input{chapters/2_activities.tex}  % 第二章：主要活动介绍
-\input{chapters/3_qa.tex}  % 第三章：社团Q&A
-\input{chapters/4_departments.tex}  % 第四章：分部介绍
-\input{chapters/5_messages.tex}  % 第五章：社员寄语
+\ifchIntro \input{chapters/1_introduction.tex} \fi  % 第一章：社团介绍
+\ifchAct   \input{chapters/2_activities.tex}   \fi  % 第二章：主要活动介绍
+\ifchQA    \input{chapters/3_qa.tex}           \fi  % 第三章：社团Q&A
+\ifchDept  \input{chapters/4_departments.tex} \fi  % 第四章：分部介绍
+\ifchMsg   \input{chapters/5_messages.tex}     \fi  % 第五章：社员寄语
 \newpage
 
 \end{document}

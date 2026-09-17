@@ -23,6 +23,11 @@ print(f"找到 {len(image_files)} 张图片需要处理")
 for img_path in image_files:
     try:
         with Image.open(img_path) as img:
+            # 已符合目标尺寸的图片跳过不处理
+            if img.size == TARGET_SIZE:
+                print(f"跳过（尺寸已符合）: {img_path}")
+                continue
+
             # 保持原始宽高比进行缩放
             img.thumbnail(TARGET_SIZE, Image.LANCZOS)
             

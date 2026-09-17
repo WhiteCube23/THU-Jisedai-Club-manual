@@ -1,0 +1,40 @@
+{
+  "python-envs.defaultEnvManager": "ms-python.python:system",
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "XeLaTeX 单遍(快速)",
+      "tools": [
+        "xelatex-once"
+      ]
+    },
+    {
+      "name": "latexmk 完整编译",
+      "tools": [
+        "latexmk-full"
+      ]
+    }
+  ],
+  "latex-workshop.latex.tools": [
+    {
+      "name": "xelatex-once",
+      "command": "xelatex",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "%DOC%"
+      ]
+    },
+    {
+      "name": "latexmk-full",
+      "command": "latexmk",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "%DOC%"
+      ]
+    }
+  ],
+  "latex-workshop.latex.recipe.default": "first"
+}
