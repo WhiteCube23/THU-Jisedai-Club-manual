@@ -61,7 +61,7 @@ if __name__ == "__main__":
     input_pdf = os.path.join(current_dir, "main.pdf")
     cover_img = os.path.join(current_dir, "cover.jpg")
     backcover_img = os.path.join(current_dir, "backcover.jpg")
-    output_pdf = os.path.join(current_dir, "output.pdf")
+    output_pdf = os.path.join(current_dir, "olubHandbook2.pdf")
     
     # 执行添加封面封底
     add_covers(input_pdf, cover_img, backcover_img, output_pdf)
